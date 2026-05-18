@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHM Graph Animation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+
+    canvas {
+      background: white;
+      border: 2px solid #333;
+      margin-top: 20px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      align-items: center;
+    }
+
+    button {
+      padding: 8px 14px;
+      margin: 5px;
+      cursor: pointer;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Harmonic Motion (SHM) Graph</h1>
+  <p>x(t) = A sin(√(k/m)t)</p>
+
+  <div class="controls">
+    <label>Mass (m)
+      <input type="range" id="mass" min="1" max="10" value="2" step="0.1">
+      <span id="massValue">2</span>
+    </label>
+
+    <label>Spring Constant (k)
+      <input type="range" id="spring" min="1" max="20" value="8" step="0.1">
+      <span id="springValue">8</span>
+    </label>
+
+    <label>Amplitude (A)
+      <input type="range" id="amplitude" min="20" max="120" value="60" step="1">
+      <span id="amplitudeValue">60</span>
+    </label>
+  </div>
+
+  <div>
+    <button onclick="toggleAnimation()">Pause / Play</button>
+    <button onclick="resetValues()">Reset</button>
+  </div>
+
+  <canvas id="graph" width="800" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('graph');
+    const ctx = canvas.getContext('2d');
+
+    const massSlider = document.getElementById('mass');
+    const springSlider = document.getElementById('spring');
+    const amplitudeSlider = document.getElementById('amplitude');
+
+    let time = 0;
+    let running = true;
+
+    function drawAxes() {
+      ctx.strokeStyle = '#444';
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.moveTo(50, 200);
+      ctx.lineTo(750, 200);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(50, 50);
+      ctx.lineTo(50, 350);
+      ctx.stroke();
+
+      ctx.fillStyle = 'black';
+      ctx.font = '12px Arial';
+
+      for (let i = 0; i <= 10; i += 2) {
+        let x = 50 + (i / 10) * 700;
+        ctx.fillText(i + 's', x - 8, 220);
+
+        ctx.beginPath();
+        ctx.moveTo(x, 195);
+        ctx.lineTo(x, 205);
+        ctx.stroke();
+      }
+
+      for (let i = -2; i <= 2; i++) {
+        let y = 200 - i * 60;
+        ctx.fillText(i, 25, y + 4);
+
+        ctx.beginPath();
+        ctx.moveTo(45, y);
+        ctx.lineTo(55, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawAxes();
+
+      const m = parseFloat(massSlider.value);
+      const k = parseFloat(springSlider.value);
+      const A = parseFloat(amplitudeSlider.value);
+      const omega = Math.sqrt(k / m);
+      const T = (2 * Math.PI) / omega;
+      const f = 1 / T;
+
+      document.getElementById('massValue').textContent = m;
+      document.getElementById('springValue').textContent = k;
+      document.getElementById('amplitudeValue').textContent = A;
+
+      ctx.strokeStyle = 'blue';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let x = 0; x <= 700; x++) {
+        const t = (x / 700) * 4 * Math.PI;
+        const y = A * Math.sin(omega * t + time);
+        const canvasX = x + 50;
+        const canvasY = 200 - y;
+
+        if (x === 0) ctx.moveTo(canvasX, canvasY);
+        else ctx.lineTo(canvasX, canvasY);
+      }
+      ctx.stroke();
+
+      const particleT = time * 2;
+      const particleX = ((particleT % (4 * Math.PI)) / (4 * Math.PI)) * 700 + 50;
+      const particleY = 200 - A * Math.sin(omega * (particleT % (4 * Math.PI)));
+
+      ctx.beginPath();
+      ctx.arc(particleX, particleY, 8, 0, 2 * Math.PI);
+      ctx.fillStyle = 'red';
+      ctx.fill();
+
+      ctx.fillStyle = 'black';
+      ctx.font = '14px Arial';
+      ctx.fillText('Angular Frequency ω = ' + omega.toFixed(2), 280, 340);
+      ctx.fillText('Period T = ' + T.toFixed(2), 320, 360);
+      ctx.fillText('Frequency f = ' + f.toFixed(2), 325, 380);
+
+      if (running) {
+        time += 0.03;
+      }
+
+      requestAnimationFrame(drawGraph);
+    }
+
+    function toggleAnimation() {
+      running = !running;
+    }
+
+    function resetValues() {
+      massSlider.value = 2;
+      springSlider.value = 8;
+      amplitudeSlider.value = 60;
+    }
+
+    drawGraph();
+  </script>
+</body>
+</html>

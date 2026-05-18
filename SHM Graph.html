@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHM Graph Animation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image: url('a_high_resolution_photograph_scan_like_image_of_a.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      margin: 0;
+      padding: 20px;
+    }
+    canvas {
+      background-image: url('a_high_resolution_photograph_scan_like_image_of_a.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 2px solid #333;
+      margin-top: 20px;
+    }
+    .controls {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Harmonic Motion (SHM) Graph</h1>
+
+  <div class="controls">
+    <label>Mass (m)
+      <input type="range" id="mass" min="1" max="10" value="2" step="0.1">
+    </label>
+
+    <label>Spring Constant (k)
+      <input type="range" id="spring" min="1" max="20" value="8" step="0.1">
+    </label>
+
+    <label>Amplitude (A)
+      <input type="range" id="amplitude" min="20" max="120" value="60" step="1">
+    </label>
+  </div>
+
+  <canvas id="graph" width="800" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('graph');
+    const ctx = canvas.getContext('2d');
+
+    const massSlider = document.getElementById('mass');
+    const springSlider = document.getElementById('spring');
+    const amplitudeSlider = document.getElementById('amplitude');
+
+    let time = 0;
+
+    function drawAxes() {
+      ctx.strokeStyle = '#444';
+      ctx.shadowColor = 'rgba(0,0,0,0.4)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 3;
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.moveTo(50, 200);
+      ctx.lineTo(750, 200);
+
+      // X-axis labels (time)
+      ctx.fillStyle = 'black';
+      ctx.font = '12px Arial';
+      for (let i = 0; i <= 10; i += 2) {
+        let x = 50 + (i / 10) * 700;
+        ctx.fillText(i + 's', x - 8, 220);
+
+        // X-axis tick marks and vertical guide lines
+        ctx.beginPath();
+        ctx.moveTo(x, 195);
+        ctx.lineTo(x, 205);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#bbb';
+        ctx.moveTo(x, 50);
+        ctx.lineTo(x, 350);
+        ctx.stroke();
+        ctx.strokeStyle = '#444';
+      }
+      ctx.fillText('Time (t)', 690, 245);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(50, 50);
+      ctx.lineTo(50, 350);
+
+      // Y-axis labels (Amplitude)
+      for (let i = -2; i <= 2; i++) {
+        let y = 200 - i * 60;
+        ctx.fillText(i, 25, y + 4);
+
+        // Y-axis tick marks and horizontal guide lines
+        ctx.beginPath();
+        ctx.moveTo(45, y);
+        ctx.lineTo(55, y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#bbb';
+        ctx.moveTo(50, y);
+        ctx.lineTo(750, y);
+        ctx.stroke();
+        ctx.strokeStyle = '#444';
+      }
+      ctx.fillText('Amplitude (A)', 5, 35);
+      ctx.stroke();
+    }
+
+    function drawGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawAxes();
+
+      const m = parseFloat(massSlider.value);
+      const k = parseFloat(springSlider.value);
+      const A = parseFloat(amplitudeSlider.value);
+      const omega = Math.sqrt(k / m);
+
+      ctx.strokeStyle = 'blue';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let x = 0; x <= 700; x++) {
+        const t = (x / 700) * 4 * Math.PI;
+        const y = A * Math.sin(omega * t + time);
+        const canvasX = x + 50;
+        const canvasY = 200 - y;
+
+        if (x === 0) ctx.moveTo(canvasX, canvasY);
+        else ctx.lineTo(canvasX, canvasY);
+      }
+
+      ctx.fillStyle = 'black';
+      ctx.font = '14px Arial';
+      ctx.fillText('Period: T = 2π√(m/k)', 300, 370);
+      ctx.fillText('Frequency: f = 1/T', 320, 390);
+
+      ctx.stroke();
+      time += 0.03;
+      requestAnimationFrame(drawGraph);
+    }
+
+    drawGraph();
+  </script>
+</body>
+</html>
